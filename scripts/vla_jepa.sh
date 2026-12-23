@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 BIN="$HOME/miniconda3/envs/env_lerobot/bin"
 OUT=outputs/vla_jepa
 mkdir -p "$OUT"
-notify() { curl -s -d "$1" https://ntfy.sh/vla_rtxA4000_16gb >/dev/null || true; }
+notify() { [ -z "${NTFY_URL:-}" ] || curl -s -d "$1" "$NTFY_URL" >/dev/null || true; }  # optional: NTFY_URL=https://ntfy.sh/<topic>
 PEN=$(echo ~/.cache/huggingface/hub/datasets--Qiu-Xinchuan--so-101_pen-transfer/snapshots/*)
 
 variant_args() {

@@ -8,7 +8,7 @@ ARENA_PY="$HOME/miniconda3/envs/env_arena/bin/python"
 LEROBOT_PY="$HOME/miniconda3/envs/env_lerobot/bin/python"
 export OMNI_KIT_ACCEPT_EULA=YES
 
-notify() { curl -s -d "$1" https://ntfy.sh/vla_rtxA4000_16gb >/dev/null || true; }
+notify() { [ -z "${NTFY_URL:-}" ] || curl -s -d "$1" "$NTFY_URL" >/dev/null || true; }  # optional: NTFY_URL=https://ntfy.sh/<topic>
 trap 'notify "$(hostname) phase1_exec_sweep.sh failed at line $LINENO"' ERR
 
 for spec in smolvla:smolvla_piper_stack_1000_60k_s0:050000:20 smolvla:smolvla_piper_stack_1000_60k_s0:050000:50 \

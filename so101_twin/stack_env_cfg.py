@@ -10,6 +10,7 @@
 """
 
 import math
+import os
 
 import torch
 
@@ -29,7 +30,8 @@ from isaaclab_tasks.contrib.stack.stack_env_cfg import ObservationsCfg
 
 # Front camera in the env frame (robot base at the origin, reaching +x; cubes at x 0.15-0.30).
 # Opposite the robot, looking back at the workspace centre. D435-like 69 deg HFOV, as piper_twin.
-FRONT_EYE = (0.62, 0.0, 0.38)
+# SO101_FRONT_EYE="x,y,z" overrides the eye (camera-placement experiment, 2026-12-12); the look-at stays.
+FRONT_EYE = tuple(float(v) for v in os.environ.get("SO101_FRONT_EYE", "0.62,0.0,0.38").split(","))
 FRONT_TARGET = (0.20, 0.0, 0.02)
 CAM_SIZE = (240, 320)  # height, width; the real 640x480 camera is downscaled to this
 FOCAL_LENGTH = 15.3
@@ -139,6 +141,7 @@ class SO101StackIKAbsEnvCfg(SO101CubeStackEnvCfg):
         self.scene.front_cam = _camera("{ENV_REGEX_NS}/front_cam", FRONT_EYE, (0.0, 0.0, 0.0, 1.0))
         self.scene.wrist_cam = _camera("{ENV_REGEX_NS}/Robot/gripper/wrist_cam", WRIST_POS, WRIST_ROT)
         self.image_obs_list = ["front_cam", "wrist_cam"]
+        self.num_rerenders_on_reset = 1  # else the first frame after a reset is blank or stale
         # The offset cannot express a look-at, so the nominal front pose is applied on every reset.
         self.events.place_front_cam = EventTerm(func=place_front_cam, mode="reset")
 

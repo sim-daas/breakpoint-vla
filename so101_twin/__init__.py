@@ -11,8 +11,14 @@ for gym_id, entry, cfg in (
     ("SO101-Stack-IK-Abs-Visuomotor-Mimic-v0", _MIMIC, "SO101StackMimicEnvCfg"),
     ("SO101-Stack-IK-Abs-Visuomotor-CamDR-Mimic-v0", _MIMIC, "SO101StackMimicCamDREnvCfg"),
     ("SO101-Stack-Joint-Pos-Visuomotor", "isaaclab.envs:ManagerBasedRLEnv", "SO101StackJointPosEnvCfg"),
+    ("SO101-Tube-IK-Abs-Visuomotor", "isaaclab.envs:ManagerBasedRLEnv", "tube_env_cfg:SO101TubeIKAbsEnvCfg"),
+    ("SO101-Tube-Joint-Pos-Visuomotor", "isaaclab.envs:ManagerBasedRLEnv", "tube_env_cfg:SO101TubeJointPosEnvCfg"),
+    ("SO101-Tube-IK-Abs-Visuomotor-Mimic-v0", _MIMIC, "tube_env_cfg:SO101TubeMimicEnvCfg"),
+    ("SO101-Tube-IK-Abs-Visuomotor-CamDR-Mimic-v0", _MIMIC, "tube_env_cfg:SO101TubeMimicCamDREnvCfg"),
 ):
-    gym.register(id=gym_id, entry_point=entry, kwargs={"env_cfg_entry_point": f"{_CFG}:{cfg}"}, disable_env_checker=True)
+    mod, _, cls = cfg.rpartition(":")
+    entry_cfg = f"{__name__}.{mod}:{cls}" if mod else f"{_CFG}:{cls}"
+    gym.register(id=gym_id, entry_point=entry, kwargs={"env_cfg_entry_point": entry_cfg}, disable_env_checker=True)
 
 
 def register():

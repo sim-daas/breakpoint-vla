@@ -1,5 +1,9 @@
 outputs/
 datasets/
+piper_twin/assets/
 
 # Personal
 ishaan_resume_strenth.pdf
+*.egg-info/
+__pycache__/
+assets/

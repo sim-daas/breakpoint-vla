@@ -13,7 +13,7 @@ MIMIC=Isaac-Stack-Cube-Piper-IK-Rel-Visuomotor-Mimic-v0
 DS="datasets/lerobot/piper_stack_$N"
 export OMNI_KIT_ACCEPT_EULA=YES
 
-notify() { curl -s -d "$1" https://ntfy.sh/vla_rtxA4000_16gb >/dev/null || true; }
+notify() { [ -z "${NTFY_URL:-}" ] || curl -s -d "$1" "$NTFY_URL" >/dev/null || true; }  # optional: NTFY_URL=https://ntfy.sh/<topic>
 trap 'notify "$(hostname) phase1.sh failed at line $LINENO"' ERR
 mkdir -p datasets outputs/eval
 

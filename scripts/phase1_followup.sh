@@ -10,7 +10,7 @@ LEROBOT_PY="$HOME/miniconda3/envs/env_lerobot/bin/python"
 DS=datasets/lerobot/piper_stack_1000
 export OMNI_KIT_ACCEPT_EULA=YES
 
-notify() { curl -s -d "$1" https://ntfy.sh/vla_rtxA4000_16gb >/dev/null || true; }
+notify() { [ -z "${NTFY_URL:-}" ] || curl -s -d "$1" "$NTFY_URL" >/dev/null || true; }  # optional: NTFY_URL=https://ntfy.sh/<topic>
 trap 'notify "$(hostname) phase1_followup.sh failed at line $LINENO"' ERR
 
 evaluate() {  # run_dir ckpt policy run seeds episodes exec_steps csv

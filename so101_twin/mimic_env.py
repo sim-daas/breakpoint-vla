@@ -10,8 +10,10 @@ from isaaclab_mimic.envs.franka_stack_ik_abs_mimic_env import FrankaCubeStackIKA
 
 class SO101StackIKAbsMimicEnv(FrankaCubeStackIKAbsMimicEnv):
     def get_subtask_term_signals(self, env_ids=None):
-        signals = super().get_subtask_term_signals(env_ids)
-        return {k: signals[k] for k in ("grasp_1", "stack_1")}
+        # The signals the task's subtask configs use (stack: grasp_1, stack_1; tube: grasp_1), not Franka's fixed three.
+        env_ids = slice(None) if env_ids is None else env_ids
+        names = {c.subtask_term_signal for cs in self.cfg.subtask_configs.values() for c in cs if c.subtask_term_signal}
+        return {k: self.obs_buf["subtask_terms"][k][env_ids] for k in names}
 
     def _env_T_base(self, env_ids=slice(None)) -> torch.Tensor:
         robot = self.scene["robot"].data

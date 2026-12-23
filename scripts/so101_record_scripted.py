@@ -18,7 +18,11 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--task", default="SO101-Stack-IK-Abs-Visuomotor")
 parser.add_argument("--num_demos", type=int, default=10)
 parser.add_argument("--dataset_file", default="datasets/so101_src.hdf5")
+parser.add_argument("--max_tries", type=int, default=10**9, help="stop after this many attempts")
 parser.add_argument("--seed", type=int, default=0)
+parser.add_argument("--open", type=float, default=0.6, help="gripper closedness while approaching (0 = fully open)")
+parser.add_argument("--shift", type=float, default=0.0, help="grasp target offset [m] along the closing axis, towards the moving jaw")
+parser.add_argument("--noise", type=float, default=0.0, help="uniform xy error [m] on the grasp target (emulates policy error)")
 parser.add_argument("--gif", default=None, help="save the first attempt, front | wrist side by side")
 AppLauncher.add_app_launcher_args(parser)
 args = parser.parse_args()
@@ -38,7 +42,7 @@ from isaaclab_tasks.utils import parse_env_cfg  # noqa: E402
 
 NUM_SUCCESS_STEPS = 10
 UP, GRASP_DZ, PLACE_DZ = 0.08, 0.003, 0.049  # approach height, TCP above cube centre, cube-on-cube offset
-OPEN, SHUT, WIDE = 0.6, 1.0, 0.0  # gripper closedness: working opening (jaw 0.7 rad), closed, fully open
+OPEN, SHUT, WIDE = args.open, 1.0, 0.0  # gripper closedness: working opening (jaw 0.7 rad), closed, fully open
 CUBES = ("cube_1", "cube_2", "cube_3")
 
 cfg = parse_env_cfg(args.task, num_envs=1)
@@ -110,6 +114,8 @@ def demo():
     cmd["pos"] = env.scene["ee_frame"].data.target_pos_w.torch[0, 0] - env.scene.env_origins[0]
     for pick, onto in (("cube_2", "cube_1"),):
         a, p = grasp_angle(pick), rel(pick)
+        p = p + args.shift * torch.tensor((math.cos(a), math.sin(a), 0.0), device=dev)
+        p[:2] += (torch.rand(2, device=dev) * 2 - 1) * args.noise
         go(p + up, a, OPEN, 40)
         go(p + torch.tensor((0, 0, GRASP_DZ), device=dev), a, OPEN, 25)
         go(cmd["pos"], a, SHUT, 20)
@@ -130,7 +136,7 @@ def demo():
 
 done = tries = 0
 env.reset()
-while done < args.num_demos:
+while done < args.num_demos and tries < args.max_tries:
     tries += 1
     ok = demo()
     if frames:

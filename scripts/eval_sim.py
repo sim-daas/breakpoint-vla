@@ -17,6 +17,7 @@ from isaaclab.app import AppLauncher
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--robot", choices=("piper", "so101"), default="piper")
+parser.add_argument("--task", choices=("stack", "tube"), default="stack", help="so101 task")
 parser.add_argument("--cam_view", default=None, help="so101: front-camera viewpoint 'azimuth_deg,height_m'")
 parser.add_argument("--policy", required=True, help="label, e.g. smolvla or act")
 parser.add_argument("--ckpt", default="", help="label, e.g. the checkpoint step")
@@ -30,6 +31,8 @@ parser.add_argument("--host", default="localhost")
 parser.add_argument("--port", type=int, default=8000)
 parser.add_argument("--out", required=True, help="CSV, appended to")
 parser.add_argument("--gif", default=None, help="save env 0 of the first round")
+parser.add_argument("--move", default=None, help="move the front camera: 'step:az_deg:height_m,...' (so101_twin/perturb.py)")
+parser.add_argument("--rack_shift", default=None, help="tube: slide the target rack: 'start_step,steps,metres'")
 AppLauncher.add_app_launcher_args(parser)
 args = parser.parse_args()
 args.headless, args.enable_cameras = True, True
@@ -42,25 +45,29 @@ from PIL import Image  # noqa: E402
 
 import piper_twin  # noqa: E402,F401
 import so101_twin  # noqa: E402,F401
+from so101_twin.perturb import Perturb  # noqa: E402
 from isaaclab_arena.policy.websocket_client import WebsocketClientPolicy  # noqa: E402
 from isaaclab_tasks.utils import parse_env_cfg  # noqa: E402
 
 TASKS = {  # instruction, subtask stages in order
     "piper": ("Stack the red cube on the blue cube, then the green cube on the red cube.", ("grasp_1", "stack_1", "grasp_2")),
     "so101": ("Put the red cube on the blue cube.", ("grasp_1",)),
+    "so101_tube": ("Put the test tube into the other rack.", ("grasp_1",)),
 }
 
 TASK_ID, CAMS, DOF = {  # sim camera -> served image key, state dims
     "piper": ("IsaacContrib-Stack-Cube-Piper-Joint-Pos-Visuomotor", {"table_cam": "table_cam"}, 7),
     "so101": ("SO101-Stack-Joint-Pos-Visuomotor", {"front_cam": "front", "wrist_cam": "wrist"}, 6),
-}[args.robot]
+    "so101_tube": ("SO101-Tube-Joint-Pos-Visuomotor", {"front_cam": "front", "wrist_cam": "wrist"}, 6),
+}[KEY := args.robot + ("_tube" if args.robot == "so101" and args.task == "tube" else "")]
 cfg = parse_env_cfg(TASK_ID, num_envs=args.num_envs)
 if args.cam_view:
     az, dz = map(float, args.cam_view.split(","))
     cfg.events.place_front_cam.params = {"azimuth_deg": az, "height": dz}
-TASK, STAGES = TASKS[args.robot]
+TASK, STAGES = TASKS[KEY]
 condition = args.condition or (f"cam_az{az:g}_dz{dz:g}" if args.cam_view else "nominal")
 env = gym.make(TASK_ID, cfg=cfg).unwrapped
+perturb = Perturb(env, args.move, args.rack_shift)
 client = WebsocketClientPolicy(host=args.host, port=args.port)
 max_steps = env.max_episode_length
 base = 1000 if args.seeds == "val" else 0
@@ -91,6 +98,7 @@ with open(args.out, "a", newline="") as f:
                     }
                 )["actions"]
             action = torch.from_numpy(chunk[:, t % args.exec_steps]).to(env.device)
+            perturb.apply(t)
             obs, _, terminated, truncated, _ = env.step(action)
             live = ~done
             for i, name in enumerate(STAGES):  # subtasks happen in order; count the furthest reached

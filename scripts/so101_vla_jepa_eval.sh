@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 KIT=(--experience "$HOME/IsaacLab-Arena/submodules/IsaacLab/apps/isaaclab.python.headless.rendering.kit")
 export OMNI_KIT_ACCEPT_EULA=YES
-notify() { curl -s -d "$1" https://ntfy.sh/vla_rtxA4000_16gb >/dev/null || true; }
+notify() { [ -z "${NTFY_URL:-}" ] || curl -s -d "$1" "$NTFY_URL" >/dev/null || true; }  # optional: NTFY_URL=https://ntfy.sh/<topic>
 trap 'notify "$(hostname) so101_vla_jepa_eval.sh failed at line $LINENO"' ERR
 OUT=outputs/eval/vla_jepa; mkdir -p $OUT
 for spec in lora:050000 frozen:020000; do

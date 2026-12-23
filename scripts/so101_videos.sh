@@ -34,4 +34,3 @@ print(max(sorted(s), key=s.get))" "outputs/eval/so101_${run}_val.csv")
   kill $server; wait $server 2>/dev/null || true
 done
 ls -la outputs/videos/*/
-curl -s -d "$(hostname) SO-101 1080p videos recorded: $(ls outputs/videos/*/*_pip.mp4 | wc -l) clips" https://ntfy.sh/vla_rtxA4000_16gb >/dev/null || true
