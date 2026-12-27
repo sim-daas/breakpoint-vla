@@ -1,7 +1,6 @@
 """Record scripted SO-101 stacking demos (red cube on blue; green is a distractor) (Mimic source demos) without a teleop device.
 
-Same recorder and success rule as scripts/record_scripted.py (PiPER), driven through the upstream
-SO-101 absolute-pose IK: action = [grasp-point pos, quat xyzw (robot base frame), closedness 0 open..1 shut].
+Driven through the upstream SO-101 absolute-pose IK: action = [grasp-point pos, quat xyzw (robot base frame), closedness 0 open..1 shut].
 Grasps are top-down with the jaw closing axis aligned to the cube's yaw: of the four 90-deg options, the one
 nearest the arm's radial direction (easy for the 5-DOF wrist) whose moving-jaw side is clear of other cubes.
 The jaw opens only to 0.7 rad while working; fully open it swings 10 cm sideways and hits the tower.

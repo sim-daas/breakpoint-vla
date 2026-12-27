@@ -1,12 +1,11 @@
-"""Closed-loop eval of a served policy in a joint-position twin (PiPER or SO-101). Runs in env_arena,
+"""Closed-loop eval of a served policy in a joint-position SO-101 twin. Runs in env_arena,
 with scripts/serve_policy.py running in env_lerobot.
 
 Episodes run in rounds of --num_envs; round r is seeded with base + r (val base 1000, test base 0),
 so every policy sees the same initial conditions. One CSV row per episode; `stage` is the furthest
-subtask reached (none / grasp_1 / stack_1 / grasp_2 / success), the input to Phase 3 failure labels.
+subtask reached (none / grasp_1 / success).
 
-  python scripts/eval_sim.py --policy smolvla --ckpt 020000 --episodes 100 --seeds test --out outputs/eval/phase1.csv
-  python scripts/eval_sim.py --robot so101 --cam_view 30,0.1 --policy act --out outputs/eval/so101.csv  # moved camera
+  python scripts/eval_sim.py --cam_view 30,0.1 --policy act --out outputs/eval/so101.csv  # moved camera
 """
 
 import argparse
@@ -16,7 +15,7 @@ import os
 from isaaclab.app import AppLauncher
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--robot", choices=("piper", "so101"), default="piper")
+parser.add_argument("--robot", choices=("so101",), default="so101")
 parser.add_argument("--task", choices=("stack", "tube"), default="stack", help="so101 task")
 parser.add_argument("--cam_view", default=None, help="so101: front-camera viewpoint 'azimuth_deg,height_m'")
 parser.add_argument("--policy", required=True, help="label, e.g. smolvla or act")
@@ -43,20 +42,17 @@ import numpy as np  # noqa: E402
 import torch  # noqa: E402
 from PIL import Image  # noqa: E402
 
-import piper_twin  # noqa: E402,F401
 import so101_twin  # noqa: E402,F401
 from so101_twin.perturb import Perturb  # noqa: E402
 from isaaclab_arena.policy.websocket_client import WebsocketClientPolicy  # noqa: E402
 from isaaclab_tasks.utils import parse_env_cfg  # noqa: E402
 
 TASKS = {  # instruction, subtask stages in order
-    "piper": ("Stack the red cube on the blue cube, then the green cube on the red cube.", ("grasp_1", "stack_1", "grasp_2")),
     "so101": ("Put the red cube on the blue cube.", ("grasp_1",)),
     "so101_tube": ("Put the test tube into the other rack.", ("grasp_1",)),
 }
 
 TASK_ID, CAMS, DOF = {  # sim camera -> served image key, state dims
-    "piper": ("IsaacContrib-Stack-Cube-Piper-Joint-Pos-Visuomotor", {"table_cam": "table_cam"}, 7),
     "so101": ("SO101-Stack-Joint-Pos-Visuomotor", {"front_cam": "front", "wrist_cam": "wrist"}, 6),
     "so101_tube": ("SO101-Tube-Joint-Pos-Visuomotor", {"front_cam": "front", "wrist_cam": "wrist"}, 6),
 }[KEY := args.robot + ("_tube" if args.robot == "so101" and args.task == "tube" else "")]

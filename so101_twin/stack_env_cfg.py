@@ -2,7 +2,7 @@
 (`isaaclab_tasks.contrib.stack.config.so101`), which has no cameras and no Mimic config.
 
 - SO101StackIKAbsEnvCfg: absolute-pose IK actions [pos, quat xyzw, gripper closedness 0..1], for scripted
-  source demos and Mimic. Front camera + wrist camera, 240x320 like piper_twin.
+  source demos and Mimic. Front camera + wrist camera, 240x320.
 - SO101StackMimicEnvCfg: the same env plus Franka IK-Abs stack Mimic settings (3 subtasks).
 - SO101StackMimicCamDREnvCfg: the Mimic env with the front camera re-posed every episode (AnyViewDex-style).
 - SO101StackJointPosEnvCfg: absolute joint-position actions (5 arm + gripper), for closed-loop policy eval,
@@ -29,7 +29,7 @@ from isaaclab_tasks.contrib.stack.config.so101.stack_ik_abs_env_cfg import SO101
 from isaaclab_tasks.contrib.stack.stack_env_cfg import ObservationsCfg
 
 # Front camera in the env frame (robot base at the origin, reaching +x; cubes at x 0.15-0.30).
-# Opposite the robot, looking back at the workspace centre. D435-like 69 deg HFOV, as piper_twin.
+# Opposite the robot, looking back at the workspace centre. D435-like 69 deg HFOV.
 # SO101_FRONT_EYE="x,y,z" overrides the eye (camera-placement experiment, 2026-12-12); the look-at stays.
 FRONT_EYE = tuple(float(v) for v in os.environ.get("SO101_FRONT_EYE", "0.62,0.0,0.38").split(","))
 FRONT_TARGET = (0.20, 0.0, 0.02)

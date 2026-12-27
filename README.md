@@ -64,7 +64,7 @@ The arm puts a red cube on a blue one. 1,000 demonstrations per dataset, 100 tri
 
 *The view from +40°. Top: one position. Bottom: many positions.*
 
-Before that: cube stacking on a PiPER arm (SmolVLA 52/100, ACT 41/100) and SmolVLA on the LIBERO benchmark (258/400).
+Before that: SmolVLA on the LIBERO benchmark (258/400).
 
 ## How it works
 
@@ -104,7 +104,7 @@ Every stage is skipped if its output exists, so you can stop and restart. Set `N
 | `scripts/so101_tube_scripted.py` | the scripted demonstrations |
 | `scripts/eval_sim.py`, `serve_policy.py`, `report.py` | testing and the results tables |
 | `scripts/record_video.py`, `tube_videos.sh`, `tube_cine*.sh`, `tube_look_footage.sh` | video footage |
-| `scripts/vla_jepa.sh`, `piper_twin/`, `scripts/phase*.sh` | earlier experiments |
+| `scripts/vla_jepa.sh`, `scripts/so101_vla_jepa_eval.sh`, `scripts/phase0.sh` | earlier experiments |
 
 ## Papers this builds on
 

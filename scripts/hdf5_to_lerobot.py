@@ -2,15 +2,12 @@
 
 Sim records IK actions because Mimic needs them. The dataset stores absolute joint-position
 labels instead, so sim and real demos share one action space:
-  piper: observation.state = [joint1..6, finger opening]          (from obs/joint_pos_abs)
-         action            = [joint1..6 PD targets set by action t, gripper command (+1 open, -1 close)]
   so101: observation.state = [5 arm joints, gripper jaw]           (as LeRobot's so101_follower)
          action            = [5 arm joints, gripper jaw] PD targets set by action t
 The targets are recorded one step later (obs/joint_pos_target at t+1), i.e. what the IK commanded,
 which replays exactly through the same PD; measured next-step joints lag and replay worse.
 
-  python scripts/hdf5_to_lerobot.py datasets/piper_gen.hdf5 datasets/lerobot/piper_stack_1000 --max_episodes 1000
-  python scripts/hdf5_to_lerobot.py datasets/so101_gen.hdf5 datasets/lerobot/so101_stack_1000 --robot so101
+  python scripts/hdf5_to_lerobot.py datasets/so101_gen.hdf5 datasets/lerobot/so101_stack_1000
   --real_units (so101): LeRobot so_follower units and names, so twin data merges with real teleop:
          degrees from the calibration midpoint, gripper 0 (shut)..100 (open), `<joint>.pos`, robot_type so_follower.
          Cameras missing from the hdf5 (e.g. the wrist camera) are skipped.
@@ -22,10 +19,9 @@ import h5py
 import numpy as np
 from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
-TASKS = {"piper": "Stack the red cube on the blue cube, then the green cube on the red cube.", "so101": "Put the red cube on the blue cube.",
+TASKS = {"so101": "Put the red cube on the blue cube.",
          "tube": "Put the test tube into the other rack."}
 ROBOTS = {  # hdf5 camera -> LeRobot image key, joint names (the last is the gripper)
-    "piper": ({"table_cam": "table_cam"}, [f"joint{i}" for i in range(1, 7)] + ["gripper"]),
     "so101": (
         {"front_cam": "front", "wrist_cam": "wrist"},
         ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll", "gripper"],
@@ -35,7 +31,7 @@ ROBOTS = {  # hdf5 camera -> LeRobot image key, joint names (the last is the gri
 parser = argparse.ArgumentParser()
 parser.add_argument("hdf5")
 parser.add_argument("out", help="dataset root directory (must not exist)")
-parser.add_argument("--robot", choices=ROBOTS, default="piper")
+parser.add_argument("--robot", choices=ROBOTS, default="so101")
 parser.add_argument("--repo_id", default=None, help="default local/<robot>_stack")
 parser.add_argument("--task", choices=("stack", "tube"), default="stack", help="so101: task instruction")
 parser.add_argument("--max_episodes", type=int, default=None)
@@ -78,12 +74,10 @@ with h5py.File(args.hdf5) as f:
     )
     for n in demos:
         d = f["data"][n]
-        q = d["obs/joint_pos_abs"][:, :dof].astype(np.float32)  # piper: 6 arm joints + finger 1 (fingers mirror)
+        q = d["obs/joint_pos_abs"][:, :dof].astype(np.float32)
         imgs = {k: d[f"obs/{c}"][:] for c, k in cams.items()}
         target = d["obs/joint_pos_target"][:, :dof]
         action = np.concatenate([target[1:], target[-1:]]).astype(np.float32)
-        if args.robot == "piper":  # binary gripper command, not the finger target
-            action[:, -1] = d["actions"][:, -1]
         if args.real_units:
             q, action = to_real(q), to_real(action)
         # The renderer can return a blank first frame right after a reset (<= 1 frame measured); drop it.

@@ -9,10 +9,7 @@ policy=$1 root=$2 seed=$3
 shift 3
 name="${policy}_$(basename "$root")_s${seed}"
 # smolvla_base declares camera1..3; mapping our cameras onto them passes LeRobot's subset check.
-case "$root" in
-  *so101*) cams='{"observation.images.front": "observation.images.camera1", "observation.images.wrist": "observation.images.camera2"}' ;;
-  *) cams='{"observation.images.table_cam": "observation.images.camera1"}' ;;
-esac
+cams='{"observation.images.front": "observation.images.camera1", "observation.images.wrist": "observation.images.camera2"}'
 case "$policy" in
   smolvla) args=(--policy.path=lerobot/smolvla_base --rename_map="$cams") ;;
   act) args=(--policy.type=act) ;;

@@ -6,7 +6,7 @@ Batched, so one request serves every sim env:
   request  {"images": {key: uint8 (B, H, W, 3)}, "state": float32 (B, D), "task": str}
   response {"actions": float32 (B, chunk, D)}  absolute joint targets + gripper
 
-  python scripts/serve_policy.py outputs/train/smolvla_piper/checkpoints/020000/pretrained_model --port 8000
+  python scripts/serve_policy.py outputs/train/act_so101_tube_camdr_1000_s0/checkpoints/150000/pretrained_model --port 8000
 """
 
 import argparse

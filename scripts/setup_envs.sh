@@ -29,7 +29,7 @@ git -c url.https://github.com/.insteadOf=git@github.com: -C "$ARENA" submodule u
 # Arena's pyproject asks for uv-managed Python only; the conda interpreter overrides that.
 (cd "$ARENA" && UV_PROJECT_ENVIRONMENT="$(dirname "$(dirname "$ARENA_PY")")" \
   uv sync --locked --extra dev --python-preference system --python "$ARENA_PY")
-uv pip install --python "$ARENA_PY" --no-deps -e .  # piper_twin; uv sync removes it
+uv pip install --python "$ARENA_PY" --no-deps -e .  # so101_twin; uv sync removes it
 
 # env_lerobot
 LEROBOT_PY="$(env_python env_lerobot)"

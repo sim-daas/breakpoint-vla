@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SO-101 twin, camera-robustness experiment, end to end (as scripts/phase1.sh for the PiPER):
+# SO-101 twin, camera-robustness experiment, end to end:
 #   scripted source demos -> Mimic twice (fixed front camera / front camera re-posed every episode, AnyViewDex-style)
 #   -> LeRobot v3 (front + wrist) -> ACT and SmolVLA on each -> checkpoint picked on val at the nominal view
 #   -> test episodes at every eval viewpoint (VIEWS: "azimuth_deg,height_m" of the front camera).
