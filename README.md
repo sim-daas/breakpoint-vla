@@ -2,9 +2,9 @@
 
 **A small robot arm moves test tubes between two racks. Move its overview camera 20° and it succeeds in at most 3 of 100 tries if it was trained from one camera position, but in 53 of 100 if it was trained from many.** Tested in simulation on an SO-101, a low-cost desktop arm with five joints and a gripper. Built for the Cyberwave Builders SO-101 track, on one RTX A4000 (16 GB).
 
-<!-- VIDEO: on github.com, edit this file, drag docs/tube_demo.mp4 into the editor, and replace the next line with the
-     https://github.com/user-attachments/assets/... URL it inserts (alone on its line). GitHub then shows a player here. -->
-[![Watch the 62 s demo](docs/tube_demo.jpg)](docs/tube_demo.mp4)
+[![Watch the 62 s demo on YouTube](docs/tube_demo.jpg)](https://youtu.be/pFaJizEBoMs)
+
+**[▶ Watch the demo on YouTube](https://youtu.be/pFaJizEBoMs)**
 
 *62 seconds, no sound. Everything is simulated. The tubes were re-rendered for the video: the actions are the policies' own, but both policies were trained and tested on plain red tubes.*
 
