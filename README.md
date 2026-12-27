@@ -1,6 +1,6 @@
 # Breakpoint VLA
 
-**A robot policy trained from one camera position stops working when the camera moves. Training it from many positions fixes that.** Tested on a simulated SO-101 arm that moves test tubes between racks. Built for the Cyberwave Builders SO-101 track, on one RTX A4000 (16 GB).
+**A small robot arm moves test tubes between two racks. Move its overview camera 20° and it succeeds in at most 3 of 100 tries if it was trained from one camera position, but in 53 of 100 if it was trained from many.** Tested in simulation on an SO-101, a low-cost desktop arm with five joints and a gripper. Built for the Cyberwave Builders SO-101 track, on one RTX A4000 (16 GB).
 
 <!-- VIDEO: on github.com, edit this file, drag docs/tube_demo.mp4 into the editor, and replace the next line with the
      https://github.com/user-attachments/assets/... URL it inserts (alone on its line). GitHub then shows a player here. -->
@@ -105,6 +105,15 @@ Every stage is skipped if its output exists, so you can stop and restart. Set `N
 | `scripts/eval_sim.py`, `serve_policy.py`, `report.py` | testing and the results tables |
 | `scripts/record_video.py`, `tube_videos.sh`, `tube_cine*.sh`, `tube_look_footage.sh` | video footage |
 | `scripts/vla_jepa.sh`, `piper_twin/`, `scripts/phase*.sh` | earlier experiments |
+
+## Papers this builds on
+
+- [ACT](https://arxiv.org/abs/2304.13705) (Zhao et al., 2023) and [SmolVLA](https://arxiv.org/abs/2506.01844) (Shukor et al., 2025): the two policies, used as implemented in LeRobot.
+- [MimicGen](https://arxiv.org/abs/2310.17596) (Mandlekar et al., 2023): the method behind Isaac Lab Mimic, which turns 10 demonstrations into 1,000.
+- [RoVi-Aug](https://arxiv.org/abs/2409.03403) and [Do You Know Where Your Camera Is?](https://arxiv.org/abs/2510.02268): earlier work on policies that fail when the camera moves, with other fixes.
+- [LIBERO](https://arxiv.org/abs/2306.03310) (Liu et al., 2023): the benchmark in the earlier experiments.
+
+New here: the test-tube task, the demonstrations with a different camera position each time, and the tests that move the camera or the rack during a try.
 
 ## Credits
 
